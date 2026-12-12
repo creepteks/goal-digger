@@ -1,0 +1,13 @@
+{
+  "name": "goal-digger",
+  "owner": {
+    "name": "goal-digger"
+  },
+  "plugins": [
+    {
+      "name": "goal-digger",
+      "source": "./",
+      "description": "Three-layer subagent pipeline: readers gather material, an analyzer does the task, an independent judge verifies the definition of done."
+    }
+  ]
+}
