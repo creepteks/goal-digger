@@ -3,7 +3,7 @@ name: goal-digger
 description: Pursue a task to a verified finish with three layers of subagents - readers gather material from local files and the web, an analyzer does the work from what they found, and an independent judge checks the result against the definition of done, looping until it passes. Use when the user gives a task with a goal or definition of done and wants it researched, carried out and verified, or asks for goal-digger, a reader/analyzer/judge pipeline, or a "dig until done" run.
 license: MIT
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   hermes:
     tags: [orchestration, subagents, research, verification]
 ---
@@ -29,6 +29,7 @@ inputs -> [1 readers, parallel] -> [2 analyzer] -> [3 judge] -> PASS -> final an
 | `task` | yes | What to do. |
 | `goal` | yes | The goal / definition of done the judge will check. |
 | `output_format` | no | Shape of the final deliverable. Default: a concise markdown report. |
+| `models` | no | Which model runs each layer (reader / analyzer / judge). If not given, ask - see Step 0. |
 
 Take them from the user's message in whatever form they arrive (labelled
 fields, or plain prose). If the task is missing, ask for it. If the goal is
@@ -48,6 +49,21 @@ narrowest goal the task implies and state in the final answer that you did so.
    1-5 independent reader assignments. Use one reader for a small task; use
    several only when the sources are genuinely separable (e.g. "the local
    codebase" vs "the upstream docs online").
+3. Settle the **model for each layer** before spawning anything. The user
+   decides this, on every platform:
+   - If the user already named a model for a layer, use it and do not ask
+     again for that layer.
+   - Otherwise ask, once, in a single prompt with one question per undecided
+     layer: "Which model for the readers?", "...for the analyzer?", "...for
+     the judge?". Offer the models this platform can actually give a subagent
+     (see "Spawning subagents on each platform") plus "same as this session".
+     A sensible suggestion to show, not to assume: a fast, cheap model for
+     readers and the strongest available for the analyzer and the judge.
+   - If you cannot ask (non-interactive run), use the session's model for all
+     three and say so in the final answer.
+   - All readers share the reader model. The choices hold for every round of
+     the run. If a chosen model cannot be applied, tell the user before
+     spawning that layer - never substitute another model silently.
 
 ### Step 1 - Reader layer
 
@@ -98,8 +114,8 @@ criteria between rounds.
 Reply to the user with:
 
 1. The deliverable, in `output_format` (taken from the last analyzer report).
-2. The verdict: `PASS` or `FAIL`, the number of rounds, and one line per
-   criterion with the judge's ruling.
+2. The verdict: `PASS` or `FAIL`, the number of rounds, the model each layer
+   ran on, and one line per criterion with the judge's ruling.
 3. If it did not pass: exactly which criteria are still unmet and why, plus
    any gaps readers could not fill. Do not present a failed run as finished.
 
@@ -114,8 +130,24 @@ verbatim; never write "see above" or "as discussed".
 | Spawn one | `Agent` tool (older builds: `Task`), `subagent_type: "general-purpose"`, brief in `prompt` | `delegate_task(goal=..., context=...)` - put the one-line assignment in `goal` and the whole filled-in brief in `context` |
 | Parallel readers | several `Agent` calls in a single message | `delegate_task(tasks=[{goal, context}, ...])` |
 | Wait for a layer | results return in the same turn (or as completion notifications if backgrounded) | results may arrive later as new messages - do not start the next layer until every child of the current one has reported |
-| Ask the user | `AskUserQuestion` | `clarify` |
+| Ask the user | `AskUserQuestion` (all layer-model questions in one call) | `clarify` |
+| Models you can offer | the values of the `Agent` tool's `model` parameter (e.g. `haiku`, `sonnet`, `opus`) | the route names of the active delegation backend - see Hermes notes |
+| Apply a layer's model | pass `model` on that layer's `Agent` call; omit it for "same as this session" | set that layer's route on its `delegate_task` task - see Hermes notes |
 | Brief templates | `references/*.md` next to this file | `${HERMES_SKILL_DIR}/references/*.md` |
+
+Hermes models: with the default delegation backend `delegate_task` has no
+per-task model choice - every child runs on `delegation.model` from
+`~/.hermes/config.yaml` (or on your own model if that is unset). A different
+model per layer needs the `advanced-delegation` plugin with
+`delegation.backend: model_map`, which adds a per-task route option to
+`delegate_task`; the options you may offer the user are that backend's route
+names. So: look at your `delegate_task` schema. If it exposes a route/option
+choice, ask the user to pick a route per layer and set it on each task. If it
+does not, still ask - tell the user that all three layers will run on the one
+configured delegation model, name it if you can, and let them choose between
+continuing that way and stopping to configure `model_map` routes first. After
+each layer, check the `route` reported in the result and tell the user if it
+is not the one they chose.
 
 Hermes notes: children inherit your toolsets, so the read-only rule for
 readers and the judge is enforced by the brief, not by the tool list. One-shot

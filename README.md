@@ -24,6 +24,7 @@ Hermes Agent.
 | task | yes | What to do |
 | goal | yes | Goal / definition of done - what the judge checks |
 | output format | no | Shape of the final deliverable (default: concise markdown report) |
+| models | no | Model for each layer; if you do not say, the skill asks you before it spawns anything |
 
 Example:
 
@@ -32,7 +33,21 @@ Example:
 task: Find out why `npm test` is flaky in this repo and fix it.
 goal: The root cause is identified with evidence, and `npm test` passes 10 runs in a row.
 output format: Short markdown summary - cause, fix, proof.
+models: haiku for readers, opus for the analyzer and the judge
 ```
+
+### Models per layer
+
+The skill asks which model should run the readers, the analyzer and the
+judge, unless the request already says.
+
+- **Claude Code:** the choice is passed as the `model` of each subagent, so
+  any mix works.
+- **Hermes:** stock `delegate_task` cannot pick a model per task; all
+  children run on `delegation.model`. For a different model per layer,
+  install the `advanced-delegation` plugin and define `model_map` routes -
+  the skill then asks you to pick a route per layer. Without that it still
+  asks, and tells you all layers will share the one delegation model.
 
 Free-form prose works too ("use goal-digger to ... done when ...").
 
