@@ -54,7 +54,7 @@ Free-form prose works too ("use goal-digger to ... done when ...").
 ## Layout
 
 ```
-.claude-plugin/            Claude Code plugin + marketplace manifests
+.claude-plugin/            Claude Code plugin manifest (plugin.json)
 skills/goal-digger/
   SKILL.md                 Orchestrator instructions
   references/
@@ -65,16 +65,21 @@ skills/goal-digger/
 
 ## Install
 
-Replace `OWNER/REPO` with wherever you host this repository.
+This repository is a plain plugin (no marketplace manifest). Claude Code
+installs it through the [NEON//PROTOCOL](https://github.com/creepteks/neon-protocol)
+marketplace (`neonprotocol`), which lists it.
 
 ### Claude Code (CLI, desktop app Code tab, IDE extensions)
 
-As a plugin, straight from git:
+As a plugin, from the marketplace:
 
 ```
-/plugin marketplace add OWNER/REPO
-/plugin install goal-digger@goal-digger
+/plugin marketplace add creepteks/neon-protocol
+/plugin install goal-digger@neonprotocol
 ```
+
+To install straight from this repo without a marketplace, use a local
+checkout for the current session: `claude --plugin-dir <path-to-clone>`.
 
 Invoke it with `/goal-digger:goal-digger`, or just describe a task and a
 definition of done.
@@ -83,12 +88,12 @@ Or as a personal skill (invoked as `/goal-digger`), by copying the skill
 folder:
 
 ```bash
-git clone https://github.com/OWNER/REPO goal-digger-repo
+git clone https://github.com/creepteks/goal-digger goal-digger-repo
 cp -r goal-digger-repo/skills/goal-digger ~/.claude/skills/
 ```
 
 ```powershell
-git clone https://github.com/OWNER/REPO goal-digger-repo
+git clone https://github.com/creepteks/goal-digger goal-digger-repo
 Copy-Item -Recurse goal-digger-repo\skills\goal-digger $HOME\.claude\skills\
 ```
 
@@ -115,7 +120,7 @@ the judge is less independent that way.
 From GitHub:
 
 ```bash
-hermes skills install OWNER/REPO/skills/goal-digger
+hermes skills install creepteks/goal-digger/skills/goal-digger
 ```
 
 Or from a local clone, either copy the folder:
