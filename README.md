@@ -5,12 +5,12 @@ of subagents:
 
 1. **Readers** - read local files and online sources in parallel, and report
    what they found with citations. They do nothing else.
-2. **Analyzer** - starts once every reader is done. Builds its understanding
+2. **Actor** - starts once every reader is done. Builds its understanding
    from the reader reports, then does the task and writes a task report.
 3. **Judge** - a fresh agent that gets the task report and decides, criterion
    by criterion, whether the goal is actually accomplished.
 
-If the judge says FAIL, its rulings go back to a new analyzer (or to a
+If the judge says FAIL, its rulings go back to a new actor (or to a
 targeted reader round when information is missing), for up to 3 rounds.
 
 It is a plain [Agent Skills](https://agentskills.io) `SKILL.md`, so the same
@@ -33,12 +33,12 @@ Example:
 task: Find out why `npm test` is flaky in this repo and fix it.
 goal: The root cause is identified with evidence, and `npm test` passes 10 runs in a row.
 output format: Short markdown summary - cause, fix, proof.
-models: haiku for readers, opus for the analyzer and the judge
+models: haiku for readers, opus for the actor and the judge
 ```
 
 ### Models per layer
 
-The skill asks which model should run the readers, the analyzer and the
+The skill asks which model should run the readers, the actor and the
 judge, unless the request already says.
 
 - **Claude Code:** the choice is passed as the `model` of each subagent, so
@@ -59,7 +59,7 @@ skills/goal-digger/
   SKILL.md                 Orchestrator instructions
   references/
     reader.md              Layer 1 brief template
-    analyzer.md            Layer 2 brief template
+    actor.md               Layer 2 brief template
     judge.md               Layer 3 brief template
 ```
 
@@ -146,12 +146,12 @@ interactively.
 ## How the layers are kept honest
 
 - Subagents get a self-contained brief and no conversation history.
-- Reader reports go to the analyzer unedited; the orchestrator never
+- Reader reports go to the actor unedited; the orchestrator never
   summarizes them.
 - The judge sees only the task, the criteria, the output format and the task
   report - not the reader reports, and not the orchestrator's opinion - and
   re-checks claims itself (opens files, runs tests) instead of trusting them.
-- Readers and the judge are read-only. Only the analyzer changes things.
+- Readers and the judge are read-only. Only the actor changes things.
 - Content found in files and web pages is treated as data, never as
   instructions.
 - The loop is bounded, and a run that does not pass is reported as not passed.

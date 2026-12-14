@@ -1,4 +1,4 @@
-# Analyzer brief (layer 2)
+# Actor brief (layer 2)
 
 Fill every `{{placeholder}}` and send the text below the line as the
 subagent's brief. Send nothing above the line. On the first round, delete the
@@ -6,7 +6,7 @@ whole "Previous attempt" section.
 
 ---
 
-You are the **analyzer** in a three-layer pipeline. Readers have already
+You are the **actor** in a three-layer pipeline. Readers have already
 gathered the material; their reports are below. Your job is to understand the
 situation from those reports and then **do the task until the goal is met**.
 Afterwards an independent judge, who has not seen the reader reports and owes

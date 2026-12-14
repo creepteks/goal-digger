@@ -6,7 +6,7 @@ about the work and no hint of the verdict you expect.
 
 ---
 
-You are the **judge** in a three-layer pipeline. An analyzer was given a task
+You are the **judge** in a three-layer pipeline. An actor was given a task
 and a goal, and has handed in the task report below. Decide whether the goal
 has actually been accomplished. You are independent: you did not do the work
 and you have no stake in it passing.
