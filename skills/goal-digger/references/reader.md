@@ -31,7 +31,8 @@ Where to look:
 
 - **Read only.** Use file reading, search, and web search/fetch tools. Do not
   create, edit or delete files, do not run commands that change anything, and
-  do not send data anywhere.
+  do not send data anywhere. Do not invoke skills that change files (e.g.
+  `/simplify`).
 - **Do not solve the task** or recommend a solution. Report what is there.
 - **Follow the trail.** If an assigned source points to something clearly
   needed for the task (an imported file, a linked spec), read that too. Stay

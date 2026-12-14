@@ -51,6 +51,9 @@ unless a fix requires changing it.
 2. **Do the work.** Carry out the task for real: analyse, write, change
    files, run commands - whatever it calls for. Aim at the criteria, not at
    something that merely resembles them.
+   If the task calls for another skill (e.g. `/simplify`), invoke it with the
+   `Skill` tool, keep it scoped to the task's files, and list in your report
+   what it changed and what it skipped.
 3. **Fill small gaps yourself.** If you need one more fact, look it up or
    read the file directly and cite it. If a large area was never read, do not
    guess: list it under "Needs more reading" so a reader round can cover it.

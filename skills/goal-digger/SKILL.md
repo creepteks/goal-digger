@@ -86,6 +86,11 @@ pursues the goal: it does the actual work (analysis, writing, code changes,
 commands - whatever the task calls for) and returns a **task report**
 containing the deliverable and its evidence for each criterion.
 
+If the task or the goal names another skill (e.g. "run /simplify on the
+change"), say so in the actor brief. The actor invokes it itself and reports
+what it changed. You never run such a skill on the task output yourself, and
+readers and the judge never run one that changes anything.
+
 ### Step 3 - Judge layer
 
 Spawn **one fresh** subagent briefed with `references/judge.md`. Give it the
@@ -134,6 +139,15 @@ verbatim; never write "see above" or "as discussed".
 | Models you can offer | the values of the `Agent` tool's `model` parameter (e.g. `haiku`, `sonnet`, `opus`) | the route names of the active delegation backend - see Hermes notes |
 | Apply a layer's model | pass `model` on that layer's `Agent` call; omit it for "same as this session" | set that layer's route on its `delegate_task` task - see Hermes notes |
 | Brief templates | `references/*.md` next to this file | `${HERMES_SKILL_DIR}/references/*.md` |
+| Other skills | layers inherit the `Skill` tool and can invoke project, user, plugin and bundled skills (e.g. `/simplify`) - see Claude Code notes | not covered - check whether `delegate_task` children have a skill tool |
+
+Claude Code notes: `general-purpose` subagents get every subagent tool,
+including `Edit`, `Write`, `Bash` and `Skill`, so the read-only rule for
+readers and the judge is enforced by the brief, not by the tool list. Only the
+actor may invoke a skill that changes things. Skills that spawn their own
+agents (e.g. `/simplify` runs four reviewers) add one nesting level; the
+default limit is three levels below the main session, so the actor (level 1)
+can run them.
 
 Hermes models: with the default delegation backend `delegate_task` has no
 per-task model choice - every child runs on `delegation.model` from
