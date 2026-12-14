@@ -3,7 +3,7 @@ name: goal-digger
 description: Pursue a task to a verified finish with three layers of subagents - readers gather material from local files and the web, an actor does the work from what they found, and an independent judge checks the result against the definition of done, looping until it passes. Use when the user gives a task with a goal or definition of done and wants it researched, carried out and verified, or asks for goal-digger, a reader/actor/judge pipeline, or a "dig until done" run.
 license: MIT
 metadata:
-  version: 0.2.0
+  version: 0.3.0
   hermes:
     tags: [orchestration, subagents, research, verification]
 ---
